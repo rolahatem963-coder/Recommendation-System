@@ -1,0 +1,26 @@
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+
+# 1) Load the public dataset (handwritten digits 0-9, 8x8 pixel images)
+X, y = load_digits(return_X_y=True)
+X = X / 16.0                                  # scale pixels to 0-1
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# 2) Train the neural network (MLP): 64 inputs -> 64 hidden neurons -> 10 outputs
+model = MLPClassifier(hidden_layer_sizes=(64,), max_iter=500, random_state=42)
+model.fit(X_train, y_train)
+
+# 3) Results
+print("Total images:", len(X), "| Train:", len(X_train), "| Test:", len(X_test))
+print("Train accuracy:", round(model.score(X_train, y_train) * 100, 2), "%")
+print("Test accuracy :", round(model.score(X_test, y_test) * 100, 2), "%")
+
+# 4) Show 8 test images with the predicted digit
+pred = model.predict(X_test[:8])
+for i in range(8):
+    plt.subplot(1, 8, i + 1)
+    plt.imshow(X_test[i].reshape(8, 8), cmap="gray"); plt.axis("off")
+    plt.title(f"{pred[i]}", color="green" if pred[i] == y_test[i] else "red")
+plt.show()
