@@ -1,0 +1,32 @@
+def tri(x, a, b, c):
+    if x <= a or x >= c:
+        return 1.0 if (x == a == b or x == b == c) else 0.0
+    if x <= b:
+        return (x - a) / (b - a)
+    return (c - x) / (c - b)
+
+
+def recommend_movie(rating, genre_match):
+    # 1. Fuzzification (Inputs from 0 to 10)
+    r_low, r_med, r_high = tri(rating, 0, 0, 5), tri(rating, 2, 5, 8), tri(rating, 5, 10, 10)
+    g_low, g_med, g_high = tri(genre_match, 0, 0, 5), tri(genre_match, 2, 5, 8), tri(genre_match, 5, 10, 10)
+
+    # 2. Fuzzy Rules (AND = min, OR = max)
+    high_rec = max(min(r_high, g_high), min(r_high, g_med), min(r_med, g_high))
+    maybe    = max(min(r_high, g_low),  min(r_med, g_med),  min(r_low, g_high))
+    not_rec  = max(min(r_med, g_low),   min(r_low, g_med),  min(r_low, g_low))
+
+    # 3. Defuzzification (Weighted Average)
+    total = high_rec + maybe + not_rec
+    score = (high_rec * 85 + maybe * 50 + not_rec * 20) / total if total else 0
+
+    if score >= 65:
+        return score, "Highly Recommended"
+    elif score >= 40:
+        return score, "Maybe"
+    return score, "Not Recommended"
+
+
+for r, m in [(8.5, 9.0), (7.5, 4.0), (5.0, 5.0), (3.0, 2.0)]:
+    score, decision = recommend_movie(r, m)
+    print(f"Rating={r}, Genre Match={m} -> {score:.1f}% ({decision})")
